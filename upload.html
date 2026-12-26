@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Upload Notes</title>
+  <link rel="stylesheet" href="upload.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>Upload Notes</h2>
+
+  <input type="text" id="subject" placeholder="Subject">
+  <input type="text" id="noteType" placeholder="Note Type">
+  <input type="file" id="file">
+  <button onclick="uploadNote()">Upload</button>
+</div>
+
+<script type="module">
+import { db, storage } from './firebase.js';
+import { collection, addDoc } 
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { ref, uploadBytes, getDownloadURL } 
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+window.uploadNote = async function() {
+
+  const file = document.getElementById("file").files[0];
+  if (!file) return alert("Select file");
+
+  const storageRef = ref(storage, "notes/" + file.name);
+  await uploadBytes(storageRef, file);
+  const downloadURL = await getDownloadURL(storageRef);
+
+  await addDoc(collection(db, "notes"), {
+    subject: document.getElementById("subject").value,
+    noteType: document.getElementById("noteType").value,
+    fileUrl: downloadURL,
+    timestamp: new Date()
+  });
+
+  alert("Uploaded Successfully!");
+}
+</script>
+
+</body>
+</html>

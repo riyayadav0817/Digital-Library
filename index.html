@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes Portal - Login</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="login-container">
+    <h1>Notes Portal</h1>
+    <button id="googleBtn">Login with Google</button>
+    <hr>
+    <h3>Or Login with Email</h3>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button id="emailBtn">Login with Email</button>
+  </div>
+
+  <script type="module">
+    import { auth, provider } from './firebase.js';
+    import { signInWithPopup, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+    // Google login
+    document.getElementById('googleBtn').addEventListener('click', () => {
+      signInWithPopup(auth, provider)
+        .then(res => window.location.href = 'dashboard.html')
+        .catch(err => alert('Google Login Failed! Check console. ' + err.message));
+    });
+
+    // Email login
+    document.getElementById('emailBtn').addEventListener('click', () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      signInWithEmailAndPassword(auth, email, password)
+        .then(res => window.location.href = 'dashboard.html')
+        .catch(err => alert('Email Login Failed! Check console. ' + err.message));
+    });
+  </script>
+</body>
+</html>
