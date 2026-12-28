@@ -1,11 +1,9 @@
-# 📚 Digital Library
+# 📚 Digital Library 
 
-**A Digital Library for Students — Learn, Share, and Access Study Materials Anywhere.**
-
+**A Digital Library for Students — Learn, Share, and Access Study Materials Anywhere.** 
 Digital Library is a web-based platform designed to help students access, upload, search, and download educational resources in one place. Students can use the platform to share notes and study materials, making learning easier and more accessible.
 
 ## 🌟 Features
-
 - 🔐 **Secure Login:** Sign in using Google or Email and Password.
 - 📤 **Upload Notes:** Upload educational materials and documents.
 - 🔎 **Search Notes:** Find study materials by subject.
