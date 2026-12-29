@@ -9,7 +9,6 @@ const firebaseConfig = {
   messagingSenderId: "984361453641",          
   appId: "1:984361453641:web:6c4389ee6a64bde5ed1798"
 };
-
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);  
 export const auth = getAuth(app);
 export const provider = new GoogleAuthProvider();
