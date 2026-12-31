@@ -1,50 +1,157 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Get Notes</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get Notes - Digital Library</title>
   <link rel="stylesheet" href="get.css">
 </head>
 <body>
 
 <div class="container">
-  <h2>Get Notes</h2>
 
-  <input type="text" id="subject" placeholder="Enter Subject">
-  <button onclick="searchNotes()">Search</button>
+  <h2>🔎 Get Notes</h2>
+
+  <input
+    type="text"
+    id="subject"
+    placeholder="Enter Subject"
+  >
+
+  <button id="searchBtn">Search Notes</button>
 
   <div id="results"></div>
+
+  <a href="dashboard.html">Back to Dashboard</a>
+
 </div>
 
 <script type="module">
-import { db } from './firebase.js';
-import { collection, query, where, getDocs } 
-from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-window.searchNotes = async function() {
+import { auth, db } from './firebase.js';
 
-  const subject = document.getElementById("subject").value;
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-  const q = query(
-    collection(db, "notes"),
-    where("subject", "==", subject)
-  );
+import {
+  collection,
+  query,
+  where,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-  const querySnapshot = await getDocs(q);
+const searchBtn = document.getElementById("searchBtn");
+const results = document.getElementById("results");
 
-  let output = "";
-  querySnapshot.forEach((doc) => {
-    const data = doc.data();
-    output += `
-      <div>
-        <p><b>${data.subject}</b> (${data.noteType})</p>
-        <a href="${data.fileUrl}" target="_blank">Download</a>
-        <hr>
-      </div>
-    `;
-  });
+let authReady = false;
+let currentUser = null;
 
-  document.getElementById("results").innerHTML = output;
+onAuthStateChanged(auth, (user) => {
+  authReady = true;
+  currentUser = user;
+
+  if (!user) {
+    window.location.replace("index.html");
+  }
+});
+
+searchBtn.addEventListener("click", searchNotes);
+
+async function searchNotes() {
+
+  if (!authReady) {
+    results.textContent = "Checking login. Please wait...";
+    return;
+  }
+
+  if (!currentUser) {
+    window.location.replace("index.html");
+    return;
+  }
+
+  const subject = document.getElementById("subject").value.trim();
+
+  if (!subject) {
+    results.textContent = "Please enter a subject.";
+    return;
+  }
+
+  searchBtn.disabled = true;
+  results.textContent = "Searching notes...";
+
+  try {
+
+    const q = query(
+      collection(db, "notes"),
+      where("subject", "==", subject)
+    );
+
+    const querySnapshot = await getDocs(q);
+
+    results.replaceChildren();
+
+    if (querySnapshot.empty) {
+      results.textContent = "No notes found for this subject.";
+      return;
+    }
+
+    querySnapshot.forEach((doc) => {
+
+      const data = doc.data();
+
+      const card = document.createElement("div");
+      card.className = "note-card";
+
+      const title = document.createElement("h3");
+      title.textContent = data.subject || "Untitled";
+
+      const type = document.createElement("p");
+      type.textContent = "Note Type: " + (data.noteType || "Not specified");
+
+      const fileName = document.createElement("p");
+      fileName.textContent = "File: " + (data.fileName || "Study Material");
+
+      const link = document.createElement("a");
+
+      try {
+        const fileURL = new URL(data.fileUrl);
+
+        if (fileURL.protocol !== "https:") {
+          throw new Error("Invalid file URL");
+        }
+
+        link.href = fileURL.href;
+        link.textContent = "Open / Download";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+      } catch {
+        link.textContent = "File link unavailable";
+      }
+
+      card.appendChild(title);
+      card.appendChild(type);
+      card.appendChild(fileName);
+      card.appendChild(link);
+
+      results.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    console.error(error);
+    results.textContent = "Search failed: " + error.message;
+
+  } finally {
+
+    searchBtn.disabled = false;
+
+  }
 }
+
 </script>
 
 </body>

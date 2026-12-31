@@ -1,11 +1,17 @@
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #f0f2f5;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  min-height: 100vh;
   margin: 0;
+  padding: 20px;
 }
 
 .login-container {
@@ -14,25 +20,60 @@ body {
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.1);
   text-align: center;
-  width: 350px;
+  width: 100%;
+  max-width: 400px;
 }
 
 .login-container h1 {
-  margin-bottom: 30px;
+  margin-bottom: 10px;
   color: #333;
 }
 
-.login-btn {
-  background-color: #4285F4;
-  color: white;
-  border: none;
-  padding: 12px 20px;
+.login-container p {
+  color: #666;
+}
+
+.login-container input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.login-container button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
   font-size: 16px;
   border-radius: 6px;
+  border: none;
+  color: white;
   cursor: pointer;
-  transition: background 0.3s;
+}
+
+.google-btn {
+  background: #4285F4;
+}
+
+.google-btn:hover {
+  background: #357ae8;
+}
+
+.login-btn {
+  background: #004aad;
 }
 
 .login-btn:hover {
-  background-color: #357ae8;
+  background: #003580;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#message {
+  overflow-wrap: anywhere;
+  font-size: 14px;
 }

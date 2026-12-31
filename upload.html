@@ -1,44 +1,145 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Upload Notes</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Notes - Digital Library</title>
   <link rel="stylesheet" href="upload.css">
 </head>
 <body>
 
 <div class="container">
-  <h2>Upload Notes</h2>
+  <h2>📤 Upload Notes</h2>
 
-  <input type="text" id="subject" placeholder="Subject">
-  <input type="text" id="noteType" placeholder="Note Type">
-  <input type="file" id="file">
-  <button onclick="uploadNote()">Upload</button>
+  <input type="text" id="subject" placeholder="Enter Subject">
+
+  <input type="text" id="noteType" placeholder="Enter Note Type">
+
+  <input
+    type="file"
+    id="file"
+    accept=".pdf,.doc,.docx"
+  >
+
+  <button id="uploadBtn">Upload Notes</button>
+
+  <p id="message"></p>
+
+  <a href="dashboard.html">Back to Dashboard</a>
 </div>
 
 <script type="module">
-import { db, storage } from './firebase.js';
-import { collection, addDoc } 
-from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { ref, uploadBytes, getDownloadURL } 
-from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+import { auth, db, storage } from './firebase.js';
 
-window.uploadNote = async function() {
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
+import {
+  collection,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+import {
+  ref,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+const button = document.getElementById("uploadBtn");
+const message = document.getElementById("message");
+
+let authReady = false;
+let currentUser = null;
+
+onAuthStateChanged(auth, (user) => {
+  authReady = true;
+  currentUser = user;
+
+  if (!user) {
+    window.location.replace("index.html");
+  }
+});
+
+button.addEventListener("click", uploadNote);
+
+async function uploadNote() {
+  if (!authReady) {
+    message.textContent = "Checking login. Please wait...";
+    return;
+  }
+
+  if (!currentUser) {
+    window.location.replace("index.html");
+    return;
+  }
+
+  const subject = document.getElementById("subject").value.trim();
+  const noteType = document.getElementById("noteType").value.trim();
   const file = document.getElementById("file").files[0];
-  if (!file) return alert("Select file");
 
-  const storageRef = ref(storage, "notes/" + file.name);
-  await uploadBytes(storageRef, file);
-  const downloadURL = await getDownloadURL(storageRef);
+  if (!subject || !noteType || !file) {
+    message.textContent = "Please fill all fields and select a file.";
+    return;
+  }
 
-  await addDoc(collection(db, "notes"), {
-    subject: document.getElementById("subject").value,
-    noteType: document.getElementById("noteType").value,
-    fileUrl: downloadURL,
-    timestamp: new Date()
-  });
+  const allowedTypes = [
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ];
 
-  alert("Uploaded Successfully!");
+  if (!allowedTypes.includes(file.type)) {
+    message.textContent = "Only PDF, DOC and DOCX files are allowed.";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    message.textContent = "Maximum file size is 10 MB.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Uploading file...";
+
+  try {
+    const safeName = file.name.replace(/[^\w.-]/g, "_");
+
+    const storagePath =
+      `notes/${currentUser.uid}/${Date.now()}_${safeName}`;
+
+    const storageRef = ref(storage, storagePath);
+
+    await uploadBytes(storageRef, file, {
+      contentType: file.type
+    });
+
+    const downloadURL = await getDownloadURL(storageRef);
+
+    await addDoc(collection(db, "notes"), {
+      subject: subject,
+      noteType: noteType,
+      fileUrl: downloadURL,
+      fileName: file.name,
+      storagePath: storagePath,
+      uploadedBy: currentUser.uid,
+      timestamp: serverTimestamp()
+    });
+
+    message.textContent = "Notes uploaded successfully!";
+
+    document.getElementById("subject").value = "";
+    document.getElementById("noteType").value = "";
+    document.getElementById("file").value = "";
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Upload failed: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 </script>
 

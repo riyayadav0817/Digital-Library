@@ -1,12 +1,65 @@
-<h1>Welcome to Dashboard</h1>
-<button onclick="logout()">Logout</button>
-<script type="module">
-  import { auth } from './firebase.js';
-  auth.onAuthStateChanged(user => {
-    if(!user) window.location.href='index.html';
-  });
 
-  function logout(){
-    auth.signOut().then(() => window.location.href='index.html');
-  }
-</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Library - Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+  <div class="dashboard">
+    <h1>📚 Digital Library</h1>
+    <h2>Welcome to Dashboard</h2>
+
+    <p id="userInfo">Checking login...</p>
+
+    <div class="menu">
+      <a href="upload.html" class="menu-btn">
+        📤 Upload Notes
+      </a>
+
+      <a href="get.html" class="menu-btn">
+        🔎 Get Notes
+      </a>
+
+      <button id="logoutBtn" class="logout-btn">
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth } from './firebase.js';
+
+    import {
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const userInfo = document.getElementById("userInfo");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("index.html");
+        return;
+      }
+
+      userInfo.textContent =
+        "Logged in as: " + (user.email || user.displayName || "Student");
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.replace("index.html");
+      } catch (error) {
+        alert("Logout failed: " + error.message);
+      }
+    });
+  </script>
+
+</body>
+</html>

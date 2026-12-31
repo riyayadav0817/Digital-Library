@@ -1,41 +1,97 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Notes Portal - Login</title>
+  <title>Digital Library - Login</title>
   <link rel="stylesheet" href="index.css">
 </head>
 <body>
+
   <div class="login-container">
-    <h1>Notes Portal</h1>
-    <button id="googleBtn">Login with Google</button>
+    <h1>📚 Digital Library</h1>
+    <p>Learn, Share and Access Study Materials</p>
+
+    <button id="googleBtn" class="google-btn">
+      Login with Google
+    </button>
+
     <hr>
+
     <h3>Or Login with Email</h3>
-    <input type="email" id="email" placeholder="Email">
-    <input type="password" id="password" placeholder="Password">
-    <button id="emailBtn">Login with Email</button>
+
+    <input type="email" id="email" placeholder="Enter Email" required>
+
+    <input type="password" id="password" placeholder="Enter Password" required>
+
+    <button id="emailBtn" class="login-btn">
+      Login with Email
+    </button>
+
+    <p id="message"></p>
   </div>
 
   <script type="module">
     import { auth, provider } from './firebase.js';
-    import { signInWithPopup, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
-    // Google login
-    document.getElementById('googleBtn').addEventListener('click', () => {
-      signInWithPopup(auth, provider)
-        .then(res => window.location.href = 'dashboard.html')
-        .catch(err => alert('Google Login Failed! Check console. ' + err.message));
+    import {
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const googleBtn = document.getElementById("googleBtn");
+    const emailBtn = document.getElementById("emailBtn");
+    const message = document.getElementById("message");
+
+    // Redirect already logged-in users
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        window.location.href = "dashboard.html";
+      }
     });
 
-    // Email login
-    document.getElementById('emailBtn').addEventListener('click', () => {
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      signInWithEmailAndPassword(auth, email, password)
-        .then(res => window.location.href = 'dashboard.html')
-        .catch(err => alert('Email Login Failed! Check console. ' + err.message));
+    // Google Login
+    googleBtn.addEventListener("click", async () => {
+      try {
+        googleBtn.disabled = true;
+        message.textContent = "Connecting to Google...";
+
+        await signInWithPopup(auth, provider);
+
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+        message.textContent = error.message;
+        googleBtn.disabled = false;
+      }
+    });
+
+    // Email Login
+    emailBtn.addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        message.textContent = "Please enter email and password.";
+        return;
+      }
+
+      try {
+        emailBtn.disabled = true;
+        message.textContent = "Logging in...";
+
+        await signInWithEmailAndPassword(auth, email, password);
+
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+        message.textContent = error.message;
+        emailBtn.disabled = false;
+      }
     });
   </script>
+
 </body>
 </html>
