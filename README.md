@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 # 📚 Digital Library
 
@@ -14,6 +15,22 @@ A Digital Library for Students — Learn, Share, and Access Study Materials Anyw
 - Firebase Cloud Storage
 - Cloud Firestore Database
 - Responsive Interface
+=======
+# 📚 Digital Library 
+
+**A Digital Library for Students — Learn, Share, and Access Study Materials Anywhere.** 
+Digital Library is a web-based platform designed to help students access, upload, search, and download educational resources in one place. Students can use the platform to share notes and study materials, making learning easier and more accessible.
+
+## 🌟 Features
+- 🔐 **Secure Login:** Sign in using Google or Email and Password.
+- 📤 **Upload Notes:** Upload educational materials and documents.
+- 🔎 **Search Notes:** Find study materials by subject.
+- 📥 **Download Notes:** Access and download available study resources.
+- ☁️ **Cloud Storage:** Store documents using Firebase Storage.
+- 🗄️ **Database Management:** Store notes information using Cloud Firestore.
+- 📱 **Responsive Design:** Access the library from mobile phones, tablets, and computers.
+- 🌍 **Anywhere Access:** Make educational resources available online to students.
+>>>>>>> 78407842926cf4b5362537dbe07ec6f42b99b16f
 
 ## 🛠️ Technologies Used
 
@@ -103,3 +120,10 @@ https://github.com/riyayadav0817
 Make educational resources accessible to students through a common platform.
 
 **Share Knowledge. Empower Students. Learn Without Limits.**
+<<<<<<< HEAD
+=======
+
+---
+
+⭐ If you find this project useful, consider giving the repository a star!
+>>>>>>> 78407842926cf4b5362537dbe07ec6f42b99b16f

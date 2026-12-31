@@ -19,9 +19,10 @@ const firebaseConfig = {
   authDomain: "notes-portal-a842b.firebaseapp.com",
   projectId: "notes-portal-a842b",
   storageBucket: "notes-portal-a842b.appspot.com",
-  messagingSenderId: "984361453641",
+  messagingSenderId: "984361453641",          
   appId: "1:984361453641:web:6c4389ee6a64bde5ed1798"
 };
+<<<<<<< HEAD
 
 const app = initializeApp(firebaseConfig);
 
@@ -78,3 +79,8 @@ service firebase.storage {
     }
   }
 }
+=======
+const app = initializeApp(firebaseConfig);  
+export const auth = getAuth(app);
+export const provider = new GoogleAuthProvider();
+>>>>>>> 78407842926cf4b5362537dbe07ec6f42b99b16f

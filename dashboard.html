@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 <!DOCTYPE html>
 <html lang="en">
@@ -63,3 +64,17 @@
 
 </body>
 </html>
+=======
+<h1>Welcome to Dashboard</h1>
+<button onclick="logout()">Logout</button>
+<script type="module">
+  import { auth } from './firebase.js';
+  auth.onAuthStateChanged(user => {
+    if(!user) window.location.href='index.html';
+  });                   
+
+  function logout(){
+    auth.signOut().then(() => window.location.href='index.html');
+  }                                 
+</script>
+>>>>>>> 78407842926cf4b5362537dbe07ec6f42b99b16f
